@@ -259,3 +259,9 @@ Merged Cade's wireframe (layout, ASU colors, "plan your gap" idea) into a workin
 
 ### Architecture diagrams
 - ASU Dining and GitHub Pages are done now, so they are green instead of yellow in `architecture_slide` and `architecture_full` (`.mmd` and `.png`). Rendered with mermaid-cli at the old sizes (scale 3 and 2). Nothing is yellow any more, so the caption on `about.html` only explains green and the dashed saved-schedule box.
+
+### Phone fixes (gap page)
+- More options: Day and Free from no longer overlap on iPhone.
+- The panel is now a bottom sheet, like Google Maps: drag or tap the handle to change its height. Picking an event lowers it so the whole route shows on the map. Desktop is unchanged.
+- Picking an event you can't make clears the old route (nsoni17GIS).
+- Removed today's code comments (kept the ones in `about.css`).

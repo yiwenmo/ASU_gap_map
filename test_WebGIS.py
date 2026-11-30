@@ -92,7 +92,6 @@ def geocode(query, cache):
         res = http_get_json(NOMINATIM_URL, {"q": query, "format": "json", "limit": 1})
         result = [float(res[0]["lat"]), float(res[0]["lon"])] if res else None
     except Exception as e:
-        # don't cache a failed request: it would look like "not found" and never be retried
         print(f"  geocode error for {query!r}: {e}")
         time.sleep(1.1)
         return None

@@ -46,12 +46,10 @@ function eventMinutes(iso, day) {
 }
 
 const fmtTime = min => {
-  // round the total first: rounding only the minutes can give "2:60 PM"
   const total = Math.round(min), h = Math.floor(total / 60) % 24, m = total % 60;
   return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 const mins = sec => Math.max(1, Math.round(sec / 60));
-// an event that began on an earlier day has a negative start, so say so instead of showing a clock time
 const startLabel = r => r.evStart < 0 ? 'Started earlier' : fmtTime(r.evStart);
 
 // Can I make this event? All times in minutes after midnight of the chosen day.
@@ -196,11 +194,8 @@ function compute() {
 
   const stay = Number($('stay').value), buffer = Number($('buffer').value), day = $('day').value;
   const dayIdx = dayIndex(day);
-  // an event counts on every day it is still running, not only the day it starts (multi-day events, exhibitions)
   const onDay = e => e.start.slice(0, 10) <= day && (e.end ? eventMinutes(e.end, day) > 0 : e.date === day);
   results = events.filter(e => e.building_id && onDay(e)).map(e => {
-    // minutes from midnight of the chosen day: start is negative when the event began on an earlier day,
-    // end can exceed 1440 when it finishes on a later day
     const evStart = eventMinutes(e.start, day);
     const evEnd = e.end ? eventMinutes(e.end, day) : evStart + stay;
     const walkTo = matrix[o]?.[e.building_id], walkBack = matrix[e.building_id]?.[d];
@@ -331,7 +326,7 @@ function draw(o, d) {
   if (d && buildings[d]) endpoint('dest', d, pin('dest', 'B', 28), 'Next class: ');
 
   const pts = [o, d, ...Object.keys(byB)].filter(id => buildings[id]).map(id => [buildings[id].lat, buildings[id].lon]);
-  if (pts.length > 1 && !state.selected) map.fitBounds(pts, {padding: [50, 50], maxZoom: 17});
+  if (pts.length > 1 && !state.selected) map.fitBounds(pts, fitOptions(50));
 }
 
 // Walking route A -> event -> B on the real walkway network (loaded the first time you pick an event)
@@ -370,11 +365,11 @@ async function showRoute(r) {
     if (!there || !back) throw new Error('no route');
     L.polyline(there.coords, {color: '#8C1D40', weight: 5, opacity: .9}).bindTooltip('To the event').addTo(routeLayer);
     L.polyline(back.coords, {color: '#E0A100', weight: 5, opacity: .9}).bindTooltip('To class').addTo(routeLayer);
-    map.fitBounds(L.latLngBounds([...there.coords, ...back.coords]), {padding: [60, 60], maxZoom: 17});
+    map.fitBounds(L.latLngBounds([...there.coords, ...back.coords]), fitOptions(60));
   } catch (err) {
     // fall back to straight lines so something still shows
     L.polyline(bounds, {color: '#8C1D40', weight: 3, dashArray: '6 8'}).addTo(routeLayer);
-    map.fitBounds(bounds, {padding: [60, 60], maxZoom: 17});
+    map.fitBounds(bounds, fitOptions(60));
   }
 }
 
@@ -464,8 +459,67 @@ $('list').addEventListener('click', e => {
   state.selected = r.e.key;
   document.querySelectorAll('.card.sel').forEach(c => c.classList.remove('sel'));
   card.classList.add('sel');
-  if (r.ok) showRoute(r);
+  if (r.ok) {
+    if (phone.matches) { snapSheet('peek'); card.scrollIntoView({block: 'start'}); }
+    showRoute(r);
+  } else {
+    routeLayer.clearLayers();
+  }
 });
+
+const phone = window.matchMedia('(max-width: 760px)');
+const app = document.querySelector('.app'), sheet = document.querySelector('aside');
+let sheetState = 'half', sheetH = 0, drag = null;
+
+function sheetSnaps() {
+  const h = app.clientHeight;
+  return {peek: 170, half: Math.round(h * 0.55), full: h - 64};
+}
+function setSheetHeight(h) {
+  sheetH = h;
+  sheet.style.height = h + 'px';
+  app.style.setProperty('--sheet', Math.min(h, sheetSnaps().half) + 'px');
+}
+function snapSheet(state) {
+  sheetState = state;
+  setSheetHeight(sheetSnaps()[state]);
+}
+function layoutSheet() {
+  if (phone.matches) return snapSheet(sheetState);
+  sheetH = 0;
+  sheet.style.height = '';
+  app.style.removeProperty('--sheet');
+}
+function fitOptions(pad) {
+  return {paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + (phone.matches ? sheetH : 0)], maxZoom: 17};
+}
+
+const handle = $('sheet-handle');
+handle.addEventListener('pointerdown', e => {
+  drag = {y: e.clientY, h: sheetH, moved: false};
+  handle.setPointerCapture(e.pointerId);
+  app.classList.add('dragging');
+});
+handle.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dy = e.clientY - drag.y;
+  if (Math.abs(dy) > 5) drag.moved = true;
+  const s = sheetSnaps();
+  setSheetHeight(Math.min(s.full, Math.max(s.peek, drag.h - dy)));
+});
+function endDrag() {
+  if (!drag) return;
+  app.classList.remove('dragging');
+  const s = sheetSnaps();
+  if (drag.moved) snapSheet(Object.keys(s).reduce((a, b) => Math.abs(s[b] - sheetH) < Math.abs(s[a] - sheetH) ? b : a));
+  else snapSheet({peek: 'half', half: 'full', full: 'peek'}[sheetState]);
+  drag = null;
+}
+handle.addEventListener('pointerup', endDrag);
+handle.addEventListener('pointercancel', endDrag);
+phone.addEventListener('change', layoutSheet);
+window.addEventListener('resize', () => { if (phone.matches) snapSheet(sheetState); });
+layoutSheet();
 // click the map to fill whichever of A / B is still empty (once both are set, drag the pins instead)
 map.on('click', ev => {
   const best = nearestBuilding(ev.latlng);
