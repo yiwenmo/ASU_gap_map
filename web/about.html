@@ -4,39 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gap Map: about the project</title>
-<style>
-  :root { --maroon: #8C1D40; --gold: #FFC627; --ink: #1E1A1C; --muted: #6A6064; --line: #E2DBD3; --bg: #FFFFFF; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; font-size: 17px; }
-  a { color: var(--maroon); }
-  .top { border-top: 6px solid var(--maroon); border-bottom: 1px solid var(--line); }
-  .top div { max-width: 1000px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: baseline; }
-  .top b { font-size: 20px; color: var(--maroon); }
-  main { max-width: 1000px; margin: 0 auto; padding: 0 24px 64px; }
-  .text { max-width: 680px; }
-  h1 { font-size: 44px; line-height: 1.1; margin: 48px 0 16px; color: var(--maroon); }
-  h2 { font-size: 24px; margin: 56px 0 10px; }
-  p { margin: 0 0 14px; }
-  .lede { font-size: 21px; line-height: 1.5; }
-  figure { margin: 28px 0; }
-  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; max-width: 680px; }
-  .two { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
-  .two figure { margin: 0; }
-  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } h1 { font-size: 36px; } }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 14px 0; }
-  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; border-bottom: 2px solid var(--ink); }
-  .scroll { overflow-x: auto; }
-  .scroll table { min-width: 560px; }
-  ul { padding-left: 20px; margin: 0 0 14px; }
-  li { margin-bottom: 6px; }
-  .key { font-size: 14px; color: var(--muted); }
-  code { font-size: 15px; background: #F5F1EC; padding: 1px 5px; border-radius: 3px; }
-  footer { border-top: 1px solid var(--line); padding: 24px; font-size: 14px; color: var(--muted); }
-  footer div { max-width: 1000px; margin: 0 auto; }
-  footer p { max-width: 680px; }
-</style>
+<meta name="description" content="Gap Map lists the ASU Tempe events you can walk to between two classes and still make your next class on time.">
+<link rel="stylesheet" href="about.css">
 </head>
 <body>
 
@@ -46,7 +15,10 @@
   <h1>Gap Map</h1>
   <div class="text">
     <p class="lede">You have a gap between two classes. Gap Map lists the events on ASU’s Tempe campus that you can walk to in that gap and still reach your next class on time, and shows the coffee and food you pass on the way.</p>
-    <p>It is a student project for the WebGIS course. <a href="gap.html">Open the app</a> to try it.</p>
+  </div>
+  <div class="actions">
+    <a class="button primary" href="gap.html">Open Gap Map</a>
+    <a class="button" href="asu_events_map.html">See all events on a map</a>
   </div>
 
   <figure>
@@ -54,15 +26,16 @@
     <figcaption>Memorial Union to Coor Hall, free from 11:00 AM, class at 2:30 PM, on 18 November 2026: 7 events fit. One event is selected, so the map shows the walk there and on to class, and the list shows the coffee and food places before and after it.</figcaption>
   </figure>
 
-  <h2>Using it</h2>
-  <div class="text">
-    <p>Type where you are and where your next class is, as a building name or a code like <code>MU</code> or <code>COOR</code>, then the time class starts. You can also drag the A and B pins on the map. “More options” lets you change the day, how long you want to stay at an event, and the buffer you want before class.</p>
-    <p>Select an event to see the route and the places on the way. There is a link that opens the same walk in Google Maps. The map switches between a street map and satellite images; the satellite one shows buildings the street map is missing.</p>
-  </div>
+  <h2>Try it in three steps</h2>
+  <ol class="steps text">
+    <li><b>Say where you are and where your next class is.</b> Type a building name or a code like <code>MU</code> or <code>COOR</code>, or click the map. You can drag the A and B pins later.</li>
+    <li><b>Set when class starts.</b> The page assumes you are free from now, today. “More options” changes the day, when you are free, how long you want to stay at an event (30 minutes by default) and the buffer you want before class (5 minutes).</li>
+    <li><b>Pick an event.</b> The map draws the walk there and on to class, and the card lists the coffee and food places on the way. A link opens the same walk in Google Maps.</li>
+  </ol>
   <div class="two">
     <figure>
       <img src="screenshots/gap_satellite.jpg" alt="The same route on the satellite view.">
-      <figcaption>The same search on the satellite view.</figcaption>
+      <figcaption>The satellite view shows buildings the street map is missing.</figcaption>
     </figure>
     <figure>
       <img src="screenshots/gap_phone.jpg" alt="Gap Map on a phone: the map on top and the inputs below.">
@@ -70,10 +43,29 @@
     </figure>
   </div>
 
-  <h2>What “can make it” means</h2>
+  <h2>How it decides you can make it</h2>
   <div class="text">
-    <p>For each event on the chosen day, the walk from A to the event, the time you stay, the walk on to B, and the buffer have to fit between the time you are free and the time class starts. An event that is already running counts, using its real end time.</p>
-    <p>A coffee or food place is shown as “on the way” when going through its building adds at most 2 minutes of walking, fits in the time you have to spare, and is not known to be closed when you would get there.</p>
+    <p>For each event that day, four things have to fit between the time you are free and the time class starts: the walk to the event, the time you stay, the walk on to class, and your buffer. An event that is already running counts until its real end time, and an event that runs over several days counts on each of them.</p>
+    <p>A coffee or food place is “on the way” when going through its building adds at most 2 minutes of walking, still fits in your spare time, and is not known to be closed when you would get there.</p>
+  </div>
+
+  <h2>What it can’t do yet</h2>
+  <div class="note">
+    <p><b>Accessibility.</b> Gap Map is not yet a good guide for students with mobility needs, and we want to be clear about that:</p>
+    <ul>
+      <li>Routes can use stairs. There is no step-free route yet.</li>
+      <li>Everyone walks at the same speed, 1.34 m/s (about 3 mph), so walks can take longer than shown.</li>
+      <li>The event list can’t be used with a keyboard alone, so keyboard and screen reader users can’t open a route.</li>
+    </ul>
+  </div>
+  <div class="text">
+    <p>Other limits:</p>
+    <ul>
+      <li>Tempe campus only. 496 of the 1,000 event times have no Tempe building: they are online, on other campuses or off campus, or could not be matched.</li>
+      <li>Walking times are estimates. Most entrances are worked out from ASU’s entrance points or building outlines, not checked by hand. On 10 routes we compared with Google Maps, the times differ by about 1.2 minutes on average. Crossings and elevators add no time.</li>
+      <li>If you take a coffee stop before the event and another after it, each one is checked against all of your spare time, so taking both can make you a minute or two late.</li>
+      <li>18 dining places still have no building, so they are not shown.</li>
+    </ul>
   </div>
 
   <h2>How it is built</h2>
@@ -83,7 +75,7 @@
   </div>
   <figure>
     <img src="../docs/diagrams/architecture_slide.png" alt="Architecture diagram: data sources feed a Python pipeline, which writes static files that the browser page reads.">
-    <figcaption>Green is done, yellow is partly done, dashed is not done yet.</figcaption>
+    <figcaption>Green is done. The dashed box, a saved schedule with several classes, is planned for after this course.</figcaption>
   </figure>
 
   <h2>Data</h2>
@@ -98,18 +90,14 @@
     </table>
   </div>
   <div class="text">
-    <p>What is missing or approximate:</p>
-    <ul>
-      <li>Tempe campus only. 496 of the 1,000 event times have no Tempe building: they are online, on other campuses or off campus, or could not be matched.</li>
-      <li>Most building entrances are estimated from ASU entrance points or building outlines, not checked by hand. We compared 10 routes with Google Maps and the walking times differ by about 1.2 minutes on average.</li>
-      <li>18 dining places still have no building, so they are not shown. No stairs, no elevation, no waiting at crossings.</li>
-    </ul>
+    <p>The events feed only lists upcoming events, so the data is a snapshot and has to be refreshed from time to time.</p>
   </div>
 
   <h2>Where it stands</h2>
   <div class="text">
-    <p>Working: event data and matching to buildings, walking times between all buildings, the Gap Map page with routes, coffee and food on the way, and the map and satellite switch. Not done yet: hand-checked entrances for the large buildings, and the 18 dining places that still have no building. Right now you enter one next class; a saved schedule with several classes is planned for after this course.</p>
-    <p>The event data is a download of what ASU lists. It has no events for 20 to 22 November, and the feed only lists upcoming events, so the data has to be refreshed from time to time.</p>
+    <p>Working: event data and matching to buildings, walking times between all buildings, the Gap Map page with routes, coffee and food on the way, and the map and satellite switch.</p>
+    <p>Students from another team reviewed the code on GitHub (<a href="https://github.com/yiwenmo/ASU_gap_map/pull/12">pull request #12</a>). Their review found that events running over several days dropped off the list after the first day, and that some times showed as “2:60 PM”; both are fixed. It also raised the accessibility limits above.</p>
+    <p>Next: a step-free route and a slower walking speed, keyboard access to the event list, hand-checked entrances for the large buildings, and a saved schedule with several classes instead of one.</p>
   </div>
 
   <h2>Team</h2>
@@ -126,7 +114,7 @@
 <footer>
   <div>
     <p>A student project for WebGIS at Arizona State University, Fall 2026. It is not an official ASU product.</p>
-    <p>Walking network data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Base map tiles by Esri. Building, entrance and outline data come from ASU Facilities’ public map service; we found no license for it, so we use it for this course and name the source. Event and dining data come from public ASU web pages. Details: <a href="https://github.com/yiwenmo/ASU_gap_map/blob/main/docs/data_sources.md">data sources</a>. Code: <a href="https://github.com/yiwenmo/ASU_gap_map">GitHub</a>. <a href="asu_events_map.html">All events on a map</a></p>
+    <p>Walking network data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Base map tiles by Esri. Building, entrance and outline data come from ASU Facilities’ public map service; we found no license for it, so we use it for this course and name the source. Event and dining data come from public ASU web pages. Details: <a href="https://github.com/yiwenmo/ASU_gap_map/blob/main/docs/data_sources.md">data sources</a>. Code: <a href="https://github.com/yiwenmo/ASU_gap_map">GitHub</a>.</p>
   </div>
 </footer>
 

@@ -243,3 +243,19 @@ Merged Cade's wireframe (layout, ASU colors, "plan your gap" idea) into a workin
 - A rerun of `test_WebGIS.py` overwrites the files with only the upcoming events, so the old rows are lost again (git keeps them). If we want to keep merging, `main()` needs a merge step.
 - Checked in headless Chrome: default day is today (11/23) with 4 events that fit MU to COOR 10:00 to 15:00, 11/30 has 3, 12/3 has 6, no JavaScript errors.
 - Old events are overwritten, earlier versions are in git history. The numbers in earlier entries (500 / 385 / 244 / 256) are from the 10/25 data.
+
+## 11/30
+
+### Fixes from the peer review (PR #12)
+- Multi-day events (arjavrawal, `gap.js`): the list kept an event only on the day it starts (`e.date === day`), so the 2/2 to 2/4 convening at MU was missing on 2/3 and 2/4. Now an event counts on every day from its start date until its end, and the start is `eventMinutes(e.start, day)`, which is negative when it began on an earlier day. `check()` already joins at `max(arrive, evStart)`, so nothing else changed. The card and the map popup say "Started earlier" instead of a time. Checked in headless Chrome: 12:00 AM on 2/2, "Started earlier" on 2/3 and 2/4, gone on 2/5; 12/2 still has the same 5 events.
+- `fmtTime` (arjavrawal): rounded only the minutes, so 14:59.6 showed as "2:60 PM". Now it rounds the total first (3:00 PM), and a time that rounds up to midnight shows 12:00 AM.
+- Geocoding cache (arjavrawal, `test_WebGIS.py`): a failed request was saved as `None`, the same as "Nominatim found nothing", so that address was never tried again. Now a failed request returns `None` without saving it. Entries already in `geocode_cache.json` can't be told apart, so they stay.
+### about.html and README, rewritten with the review in mind (docs)
+- `about.html` starts with what the page is for and two buttons (Gap Map, all events), then "Try it in three steps" with the real defaults (today, free from now, stay 30 min, buffer 5 min).
+- New "What it can't do yet" section. The accessibility limits come first, in a box: routes can use stairs (`steps` is in `WALKABLE`), one walking speed (1.34 m/s), and the event list can't be used with a keyboard (nsoni17GIS, arjavrawal). Then the other limits, including stops before and after an event each using all the spare time (arjavrawal).
+- "Where it stands" says what the peer review found and fixed, and what comes next.
+- The styles moved from a `<style>` block to `web/about.css`, written out one rule per line, with breakpoints for tablets (1100 px, 860 px) and phones (600 px) (farhan184110). Checked in headless Chrome at 1280, 820 and 500 px.
+- README rewritten to be shorter (AzNate, nsoni17GIS): the live links first, how to run it locally, a table of the pages, a table of the folders (replacing the long "Where things are" list), "Rebuild the data" with Windows paths and the scripts in order, and a short "Good to know" list for the notes that were spread through the old list.
+
+### Architecture diagrams
+- ASU Dining and GitHub Pages are done now, so they are green instead of yellow in `architecture_slide` and `architecture_full` (`.mmd` and `.png`). Rendered with mermaid-cli at the old sizes (scale 3 and 2). Nothing is yellow any more, so the caption on `about.html` only explains green and the dashed saved-schedule box.
