@@ -46,10 +46,13 @@ function eventMinutes(iso, day) {
 }
 
 const fmtTime = min => {
-  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  // round the total first: rounding only the minutes can give "2:60 PM"
+  const total = Math.round(min), h = Math.floor(total / 60) % 24, m = total % 60;
   return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 const mins = sec => Math.max(1, Math.round(sec / 60));
+// an event that began on an earlier day has a negative start, so say so instead of showing a clock time
+const startLabel = r => r.evStart < 0 ? 'Started earlier' : fmtTime(r.evStart);
 
 // Can I make this event? All times in minutes after midnight of the chosen day.
 //   leave here at freeFrom -> walk to the event -> be there (or join it in progress) -> stay -> walk to class -> buffer
@@ -193,9 +196,12 @@ function compute() {
 
   const stay = Number($('stay').value), buffer = Number($('buffer').value), day = $('day').value;
   const dayIdx = dayIndex(day);
-  results = events.filter(e => e.date === day && e.building_id).map(e => {
-    const evStart = toMin(e.start.slice(11, 16));
-    // end can be on a later day (exhibitions, multi-day events), so count minutes from midnight of the chosen day
+  // an event counts on every day it is still running, not only the day it starts (multi-day events, exhibitions)
+  const onDay = e => e.start.slice(0, 10) <= day && (e.end ? eventMinutes(e.end, day) > 0 : e.date === day);
+  results = events.filter(e => e.building_id && onDay(e)).map(e => {
+    // minutes from midnight of the chosen day: start is negative when the event began on an earlier day,
+    // end can exceed 1440 when it finishes on a later day
+    const evStart = eventMinutes(e.start, day);
     const evEnd = e.end ? eventMinutes(e.end, day) : evStart + stay;
     const walkTo = matrix[o]?.[e.building_id], walkBack = matrix[e.building_id]?.[d];
     const c = check({freeFrom, classStart, evStart, evEnd, stay, buffer, walkTo, walkBack});
@@ -296,7 +302,7 @@ function draw(o, d) {
     const e = r.e;
     const until = r.evEnd >= 1440 ? 'multi-day' : 'until ' + fmtTime(r.evEnd);
     return `<div class="card${r.ok ? '' : ' no'}${state.selected === e.key ? ' sel' : ''}" data-i="${i}">
-      <div class="when">${fmtTime(r.evStart)}</div>
+      <div class="when">${startLabel(r)}</div>
       <div class="body">
         <a class="title" href="${esc(e.alias)}" target="_blank">${esc(e.title)}</a>
         <div class="meta">${esc(e.locations || e.venue_address)} &middot; ${until}</div>
@@ -319,7 +325,7 @@ function draw(o, d) {
     if (!b) return;
     const ok = rs.some(r => r.ok);
     L.marker([b.lat, b.lon], {icon: pin(ok ? '' : 'off', rs.length, 26)})
-      .bindPopup(`<b>${esc(b.name)}</b><br>${rs.map(r => `${fmtTime(r.evStart)} ${esc(r.e.title)}`).join('<br>')}`, {maxWidth: 260}).addTo(markerLayer);
+      .bindPopup(`<b>${esc(b.name)}</b><br>${rs.map(r => `${startLabel(r)} ${esc(r.e.title)}`).join('<br>')}`, {maxWidth: 260}).addTo(markerLayer);
   });
   if (o && buildings[o]) endpoint('origin', o, pin('start', 'A', 28), 'You are here: ');
   if (d && buildings[d]) endpoint('dest', d, pin('dest', 'B', 28), 'Next class: ');
